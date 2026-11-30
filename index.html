@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSB Home Loan Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --msb:#E4322B; --msb2:#F2672A; --msbdk:#B3201B; --navy:#16213E;
+  --ink:#1D2433; --mute:#6B7280; --line:#E6E8EE; --bg:#F4F5F8;
+  --green:#12805C; --gold:#C9A227;
+  --dev:#0F3D3E; --sand:#F4EEE3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#E9EBF0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);display:block;overflow:hidden}
+/* Stage is pinned full-viewport so any footer injected by the host cannot push it off-centre */
+#stage-wrap{position:fixed;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}
+/* Anything the host injects into <body> (e.g. confidentiality footer) is pinned to the bottom */
+body > *:not(#stage-wrap):not(script):not(style):not(link){position:fixed;left:0;right:0;bottom:0;z-index:100}
+/* QR / real-phone mode: drop the device frame and fill the screen */
+@media (max-width:600px){
+  #stage-wrap{inset:0 0 40px 0;display:block}
+  #stage{transform:none!important;width:100%;height:100%}
+  #phone{width:100%;height:100%;border-radius:0;padding:0;background:none;box-shadow:none}
+  #screen{border-radius:0}
+  .island,.homebar,.status{display:none}
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#stage{transform-origin:center center}
+#phone{position:relative;width:390px;height:844px;border-radius:54px;background:#000;padding:12px;box-shadow:0 30px 80px rgba(20,25,40,.35),inset 0 0 0 2px #333}
+#screen{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:#fff}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px;z-index:60}
+.status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:15px;font-weight:600;z-index:50;pointer-events:none;color:var(--ink)}
+.status .ic{display:flex;gap:5px;align-items:center}
+#screen[data-theme="light"] .status{color:#fff}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(0,0,0,.75);z-index:60;pointer-events:none}
+#screen[data-theme="light"] .homebar{background:rgba(0,0,0,.6)}
+
+.scr{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .35s,transform .35s;display:flex;flex-direction:column}
+.scr.on{opacity:1;pointer-events:auto;transform:none}
+
+/* ---------- Developer website ---------- */
+#s-web{background:var(--sand)}
+#s-web .scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+#s-web .scroll::-webkit-scrollbar,.msgs::-webkit-scrollbar,.pane::-webkit-scrollbar{display:none}
+.wnav{position:sticky;top:0;z-index:5;background:rgba(244,238,227,.95);backdrop-filter:blur(6px);padding:52px 22px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(15,61,62,.08)}
+.wlogo{font-weight:700;letter-spacing:.18em;font-size:13px;color:var(--dev)}
+.wlogo small{display:block;font-weight:500;letter-spacing:.12em;font-size:9px;color:#7d8b84}
+.burger{width:22px;height:14px;border-top:2px solid var(--dev);border-bottom:2px solid var(--dev);position:relative}
+.burger:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid var(--dev)}
+.hero{height:300px;position:relative;overflow:hidden;background:linear-gradient(180deg,#F7C8A0 0%,#F3D9B8 45%,#BFD6D3 100%)}
+.hero svg{position:absolute;bottom:0;left:0;width:100%}
+.hero .cap{position:absolute;left:22px;right:22px;bottom:22px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.95}
+.hero h1{font-family:"Playfair Display",serif;font-weight:500;font-size:30px;line-height:1.1;margin-top:6px}
+.wsec{padding:28px 22px}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6c7a73;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:28px;border-top:1px solid #6c7a73}
+.wsec h2{font-family:"Playfair Display",serif;font-weight:500;font-size:27px;line-height:1.15;color:var(--dev);margin:12px 0 18px}
+.wsec h2 i{color:#5a8a6f}
+.unit{background:#fff;border:1px solid #E7DECF;padding:18px;margin-bottom:14px;cursor:pointer;transition:transform .15s}
+.unit:active{transform:scale(.98)}
+.unit .row1{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.18em;color:#7d8b84;text-transform:uppercase}
+.pill{font-size:9px;letter-spacing:.12em;border:1px solid #c9b99b;padding:3px 7px;color:#8a6d2f}
+.unit h3{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;font-size:22px;color:var(--dev);margin:8px 0 6px}
+.unit p{font-size:12px;color:#5d6762;line-height:1.5}
+.specs{display:flex;gap:22px;margin:14px 0}
+.specs b{display:block;font-size:18px;font-weight:600;color:var(--dev)}
+.specs span{font-size:9px;letter-spacing:.14em;color:#8b958f;text-transform:uppercase}
+.from{font-size:9px;letter-spacing:.16em;color:#8b958f}
+.price{font-size:21px;font-weight:600;color:var(--dev)}
+.unit.dark{background:var(--dev);border-color:var(--dev)}
+.unit.dark h3,.unit.dark .price,.unit.dark .specs b{color:#fff}
+.unit.dark p,.unit.dark .row1,.unit.dark .specs span,.unit.dark .from{color:#b9cbc6}
+.badge{display:inline-block;background:#B5562B;color:#fff;font-size:9px;letter-spacing:.14em;padding:4px 8px;margin-bottom:8px}
+.visit{background:var(--dev);color:#fff}
+.visit h2{color:#fff}.visit h2 i{color:#a9d3bb}.visit .eyebrow{color:#a9c2bb}.visit .eyebrow:before{border-color:#a9c2bb}
+.tour{border:1px solid rgba(255,255,255,.2);padding:4px 16px;margin-bottom:16px}
+.tour div{display:flex;justify-content:space-between;padding:12px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.tour div:last-child{border:0}
+.tour span{font-size:9px;letter-spacing:.16em;color:#a9c2bb;text-transform:uppercase;padding-top:2px}
+.cta{width:100%;background:#fff;color:var(--dev);padding:15px 16px;font-size:11px;letter-spacing:.18em;display:flex;justify-content:space-between}
+.wfoot{padding:26px 22px 90px;font-size:11px;color:#5d6762;line-height:1.7}
+.wfoot b{font-size:17px;color:var(--dev);display:block;margin-bottom:2px}
+.fab{position:absolute;right:18px;bottom:30px;width:58px;height:58px;border-radius:50%;background:var(--dev);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(15,61,62,.4);z-index:6;animation:pulse 2s infinite}
+.fab-tip{position:absolute;right:84px;bottom:44px;background:#fff;color:var(--dev);font-size:12px;font-weight:600;padding:8px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:6}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,61,62,.5)}70%{box-shadow:0 0 0 14px rgba(15,61,62,0)}100%{box-shadow:0 0 0 0 rgba(15,61,62,0)}}
+
+/* ---------- Generic chat ---------- */
+.chead{padding:52px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:#fff;z-index:3}
+.chead .back{font-size:22px;width:26px;color:var(--mute)}
+.chead .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600}
+.chead .nm{font-weight:600;font-size:14px;line-height:1.2}
+.chead .on{font-size:11px;color:var(--green)}
+.chead .on:before{content:"● "}
+.chatwrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.row{display:flex;gap:8px;align-items:flex-end;animation:pop .3s ease}
+.row.me{justify-content:flex-end}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.row .av{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.bub{max-width:78%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.5;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.row.bot .bub{border-bottom-left-radius:5px}
+.row.me .bub{border-bottom-right-radius:5px;color:#fff}
+.bub b{font-weight:600}
+.typing .bub{display:flex;gap:4px;padding:13px 14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#9aa3b2;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:0 12px}
+.chips:not(:empty){padding:4px 12px 8px}
+.chips:not(:empty):before{content:"Suggested replies";width:100%;text-align:right;font-size:10px;color:#9AA3B2;letter-spacing:.04em}
+.chip{border:1.5px solid currentColor;border-radius:18px 18px 5px 18px;padding:8px 13px;font-size:12.5px;font-weight:600;background:#fff;animation:pop .3s;text-align:left;max-width:88%;line-height:1.35}
+.chip:active{transform:scale(.97)}
+.composer{display:flex;gap:8px;align-items:center;padding:8px 12px 26px;background:transparent}
+.inp{flex:1;height:42px;border-radius:21px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-size:13px;color:#9aa3b2;white-space:nowrap;overflow:hidden;cursor:text}
+.inp.pulse{border-color:currentColor;animation:glow 1.4s infinite}
+.inp.typing{color:var(--ink)}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(228,50,43,.12)}}
+.send{width:42px;height:42px;border-radius:50%;background:#C9CED8;color:#fff;display:flex;align-items:center;justify-content:center;transition:.2s}
+
+/* Dev chat theme */
+#s-dev{background:var(--sand)}
+#s-dev .chead .av,#s-dev .row.bot .av{background:var(--dev)}
+#s-dev .row.me .bub{background:var(--dev)}
+#s-dev .row.me .av{background:#5a8a6f}
+#s-dev .chip,#s-dev .inp.pulse{color:var(--dev)}
+#s-dev .send.ready{background:var(--dev)}
+
+/* MSB chat theme */
+#s-app{background:var(--bg)}
+.ahead{background:linear-gradient(120deg,var(--msb),var(--msb2));color:#fff;padding:52px 16px 14px;display:flex;align-items:center;gap:10px}
+.ahead .av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--msb);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.ahead .nm{font-weight:600;font-size:14px;line-height:1.2}
+.ahead .on{font-size:11px;opacity:.9}.ahead .on:before{content:"● ";color:#9BF0C4}
+.ahead .x{margin-left:auto;font-size:20px;opacity:.9}
+#s-app .row.bot .av{background:linear-gradient(135deg,var(--msb),var(--msb2));font-size:10px}
+#s-app .row.me .bub{background:var(--navy)}
+#s-app .row.me .av{background:#3A4A6B}
+#s-app .chip,#s-app .inp.pulse{color:var(--msb)}
+#s-app .send.ready{background:var(--msb)}
+.pane{flex:1;display:none;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none}
+.pane.on{display:flex}
+.nav{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 10px 26px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mute);padding:6px 14px;border-radius:14px}
+.nav button.on{color:#fff;background:linear-gradient(120deg,var(--msb),var(--msb2))}
+.nav svg{width:20px;height:20px}
+#s-app .composer{padding-bottom:10px}
+
+/* Cards (MSB) */
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;width:82%;font-size:12.5px}
+.card .pad{padding:14px}
+.card h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:11.5px;margin-bottom:10px;line-height:1.45}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.opt .rd{width:16px;height:16px;border-radius:50%;border:2px solid #C4C9D4;flex:0 0 16px;transition:.15s}
+.opt.sel{border-color:var(--msb);background:#FFF5F3}
+.opt.sel .rd{border:5px solid var(--msb)}
+.opt b{font-size:14px;display:block}
+.opt small{color:var(--mute);font-size:11px}
+.opt .rt{margin-left:auto;font-weight:700;color:var(--msb)}
+.opt .cb{width:18px;height:18px;border-radius:5px;border:2px solid #C4C9D4;flex:0 0 18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.opt.sel .cb{background:var(--msb);border-color:var(--msb)}
+.lbl{font-size:11px;color:var(--mute);margin:10px 0 6px}
+.pills{display:flex;gap:6px}
+.pills button{flex:1;border:1.5px solid var(--line);border-radius:18px;padding:7px 0;font-size:12px;font-weight:600}
+.pills button.sel{border-color:var(--msb);color:var(--msb);background:#FFF5F3}
+.btn{display:block;width:100%;padding:11px;border-radius:12px;font-weight:600;font-size:13px;text-align:center;margin-top:10px;transition:.15s}
+.btn.pri{background:linear-gradient(120deg,var(--msb),var(--msb2));color:#fff}
+.btn.pri:disabled{background:#E3E5EA;color:#A0A6B2;cursor:default}
+.btn.ghost{border:1.5px solid var(--line);color:var(--ink)}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+.btn.done{background:#E8F5EF!important;color:var(--green)!important;border:0}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;gap:10px}
+.kv:last-child{border:0}
+.kv span{color:var(--mute)}
+.kv b{text-align:right}
+.need{color:#B45309;background:#FEF3C7;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.okk{color:var(--green);background:#E8F5EF;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.tagp{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:#FFF1EC;color:var(--msb)}
+.drop{border:2px dashed #E7B9B2;border-radius:12px;padding:16px;text-align:center;color:var(--mute);font-size:12px;background:#FFFAF9}
+.drop .ic{font-size:24px;color:var(--msb)}
+.file{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:12px}
+.file .fi{width:34px;height:34px;border-radius:8px;background:#FFF1EC;color:var(--msb);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px}
+
+/* Offer card */
+.offer{background:linear-gradient(160deg,#2A1B3D 0%,#5B1E2A 55%,#B3201B 100%);color:#fff}
+.offer .pad{padding:16px}
+.offer .top{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.14em;opacity:.9}
+.best{background:#F7C948;color:#4A2A00;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:10px;font-size:10px}
+.offer .amt{font-size:30px;font-weight:700;margin-top:10px;line-height:1}
+.offer .amt small{font-size:13px;font-weight:500;opacity:.8}
+.offer .exact{font-size:11px;opacity:.7;margin-top:2px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.1);border-radius:12px;margin:14px 0 10px;text-align:center}
+.trio div{padding:10px 4px}
+.trio span{display:block;font-size:9.5px;letter-spacing:.1em;opacity:.75}
+.trio b{font-size:15px}
+.trio i{display:block;font-style:normal;font-size:9.5px;opacity:.7}
+.sect{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:11.5px}
+.sect .h{font-size:9.5px;letter-spacing:.14em;opacity:.8;margin-bottom:6px}
+.sect .l{display:flex;justify-content:space-between;padding:3px 0}
+.sect .l em{font-style:normal;font-weight:700;color:#9BF0C4}
+.mini{font-size:9px;font-weight:700;background:rgba(255,255,255,.18);padding:1px 6px;border-radius:6px;margin-left:4px}
+.offer .btn.ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.offer .btn.light{background:#fff;color:var(--msbdk)}
+.exp{margin-top:12px;text-align:center;font-size:11px;border:1px solid rgba(247,201,72,.5);color:#F7C948;border-radius:10px;padding:7px;letter-spacing:.06em}
+.fine{text-align:center;font-size:10px;opacity:.65;margin-top:6px}
+.xsell{background:#fff;color:var(--ink);padding:12px 16px}
+.xsell .h{font-size:10px;letter-spacing:.12em;color:var(--msb);font-weight:700}
+.xsell b{display:block;margin-top:4px}
+.xsell small{color:var(--mute)}
+
+/* live bar */
+.live{display:flex;justify-content:space-between;align-items:center;background:#FFF5F3;border-radius:12px;padding:10px 12px;margin-top:4px}
+.live b{font-size:18px;color:var(--msb)}
+.live small{color:var(--mute);font-size:11px;display:block}
+
+/* manager card */
+.mgr{background:linear-gradient(140deg,#3B2150,#7A2135);color:#fff}
+.mgr .pad{padding:16px}
+.mgr .top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;opacity:.9}
+.pair{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 10px}
+.pair .p{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:700}
+.pair .dots{display:flex;gap:4px}.pair .dots i{width:6px;height:6px;border-radius:50%;background:#F7C948;animation:blink 1s infinite}
+.pair .dots i:nth-child(2){animation-delay:.15s}.pair .dots i:nth-child(3){animation-delay:.3s}
+.plab{display:flex;justify-content:center;gap:40px;font-size:9px;letter-spacing:.12em;opacity:.7}
+.mgr .msg{text-align:center;font-size:12.5px;margin-top:10px}
+.mgr .msg small{display:block;opacity:.75;font-size:11px;margin-top:2px}
+.prog{height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#F7C948;transition:width 4s linear}
+.mgr.done .dots{display:none}
+.pair .p.ring{position:relative}
+.pair .p.ring:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(247,201,72,.7);animation:ring 1.6s infinite}
+.pair .p.r2:after{animation-delay:.8s}
+@keyframes ring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.pair .line{width:74px;height:2px;background:rgba(255,255,255,.25);position:relative}
+.pair .line i{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:#F7C948;box-shadow:0 0 8px #F7C948;animation:travel 1.3s ease-in-out infinite}
+@keyframes travel{0%{left:0}50%{left:66px}100%{left:0}}
+.tick{margin-top:12px;background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;min-height:20px}
+.tick div{font-size:11px;line-height:1.4;max-height:0;opacity:0;overflow:hidden;transition:all .4s}
+.tick div.on{max-height:40px;opacity:1;padding:3px 0}
+.compact{display:flex;align-items:center;gap:10px}
+.compact .ck{width:30px;height:30px;border-radius:50%;background:rgba(155,240,196,.2);color:#9BF0C4;display:flex;align-items:center;justify-content:center;font-weight:700}
+.compact b{font-size:13px;display:block}
+.compact small{font-size:11px;opacity:.75}
+.compact .tm{margin-left:auto;font-size:11px;opacity:.7}
+.recap{display:grid;grid-template-columns:1.25fr 1fr 1fr;font-size:11px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.recap div{padding:7px 8px;border-bottom:1px solid var(--line)}
+.recap .h{background:#F6F7F9;font-size:9.5px;letter-spacing:.08em;color:var(--mute);font-weight:700}
+.recap .y{background:#FFF5F3;font-weight:600}
+.recap .h.y{color:var(--msb)}
+.recap .k{color:var(--mute)}
+.recap div:nth-last-child(-n+3){border-bottom:0}
+.total{background:linear-gradient(120deg,#12805C,#34B27D);color:#fff;border-radius:12px;padding:12px;margin-top:10px;text-align:center}
+.total small{display:block;font-size:10px;letter-spacing:.1em;opacity:.85}
+.total b{font-size:22px}
+.perks{font-size:11.5px;line-height:1.7;margin-top:8px}
+.vs{display:flex;align-items:center;justify-content:space-around;background:#F2FBF7;border:1px solid #BFE6D5;border-radius:12px;padding:12px;margin-top:10px;text-align:center}
+.vs span{font-size:9.5px;letter-spacing:.1em;color:var(--mute);display:block}
+.vs b{font-size:22px;color:var(--msb)}
+.vs .o b{color:#6B7280}
+.vs small{font-size:10.5px;color:var(--mute)}
+.win{color:var(--green);font-size:11.5px;font-weight:600;text-align:center;margin-top:8px}
+
+/* waterfall */
+.wf .r{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:8px;padding:5px 0;font-size:11px}
+.wf .r span{color:var(--mute);line-height:1.25}
+.wf .r span em{display:block;font-style:normal;font-size:10px;color:var(--green);font-weight:600}
+.wf .bar{height:18px;border-radius:5px;background:#F1F2F5;overflow:hidden}
+.wf .bar i{display:block;height:100%;border-radius:5px;width:0;transition:width .8s ease}
+.wf .r b{text-align:right;font-size:12px}
+.wf .r.fin span{color:var(--ink);font-weight:600}
+
+/* docs */
+.doc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:7px;transition:.3s}
+.doc .di{width:30px;height:30px;border-radius:8px;background:#F3F4F7;display:flex;align-items:center;justify-content:center;font-size:14px}
+.doc .dn{flex:1;font-size:12px;line-height:1.3}
+.doc .dn small{display:block;color:var(--mute);font-size:10.5px}
+.st{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#9AA3B2}
+.doc.ok{border-color:#BFE6D5;background:#F6FCF9}
+.doc.ok .st{color:var(--green)}
+.dhead{background:linear-gradient(120deg,#3B2150,#7A2135);color:#fff;padding:14px}
+.dhead .t{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;opacity:.9}
+.dhead h4{font-size:16px;margin:6px 0 2px}
+.dhead p{font-size:11px;opacity:.8}
+.dbar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:10px;overflow:hidden}
+.dbar i{display:block;height:100%;width:0;background:#F7C948;transition:width .5s}
+.steps div{display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 0;color:#9AA3B2;transition:.3s}
+.steps div i{width:16px;height:16px;border-radius:50%;border:2px solid #D5D9E1;font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;flex:0 0 16px}
+.steps div.ok{color:var(--ink)}
+.steps div.ok i{background:var(--green);border-color:var(--green);color:#fff}
+.steps div.run i{border-color:var(--msb);border-top-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.val{display:flex;justify-content:space-between;align-items:center;background:#F2FBF7;border:1px solid #BFE6D5;border-radius:12px;padding:10px 12px;margin:10px 0}
+.val b{font-size:17px}
+.sched{display:flex;gap:4px;margin:6px 0 2px}
+.sched div{flex:1;background:#F3F4F7;border-radius:8px;padding:7px 6px;font-size:10px;color:var(--mute);line-height:1.3}
+.sched div b{display:block;color:var(--ink);font-size:13px}
+.congr{background:#FFF8E6;border:1px solid #F3DFA6;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin-top:10px}
+.congr .h{font-size:10px;letter-spacing:.14em;color:#9A6B00;font-weight:700;margin-bottom:4px}
+
+/* Login */
+#s-login{background:#fff}
+.lhead{background:linear-gradient(140deg,var(--msb),var(--msb2));color:#fff;text-align:center;padding:78px 20px 56px;position:relative}
+.lhead:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:60px;background:#fff;border-radius:50%}
+.lav{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--msb);font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+.lhead .hi{font-size:13px;opacity:.9}
+.lhead h3{font-size:19px;margin-top:4px}
+.lhead p{font-size:12px;opacity:.85;margin-top:4px}
+.mlogo{position:absolute;top:56px;left:20px;font-weight:800;letter-spacing:.06em;font-size:15px}
+.pdots{display:flex;justify-content:center;gap:14px;margin:56px 0 30px}
+.pdots i{width:14px;height:14px;border-radius:50%;border:2px solid #C4C9D4;transition:.15s}
+.pdots i.f{background:var(--msb);border-color:var(--msb)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 0;padding:0 40px}
+.keys button{height:62px;font-size:26px;font-weight:500;border-radius:50%;width:62px;margin:0 auto;transition:.1s}
+.keys button:active{background:#F3F4F7}
+.faceid{display:block;margin:18px auto 0;color:var(--msb);font-weight:600;font-size:13px}
+.verif{text-align:center;color:var(--mute);font-size:12px;height:16px;margin-top:6px}
+
+/* Home tab */
+.hhead{background:linear-gradient(120deg,var(--msb),var(--msb2));color:#fff;padding:56px 18px 70px}
+.hhead .top{display:flex;justify-content:space-between;align-items:center}
+.hhead .ml{font-weight:800;letter-spacing:.06em}
+.hhead .hi{margin-top:14px;font-size:13px;opacity:.9}
+.hhead h3{font-size:19px}
+.acct{background:#fff;border-radius:18px;margin:-52px 16px 0;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.acct small{color:var(--mute);font-size:11px}
+.acct .bal{font-size:22px;font-weight:700;margin:4px 0}
+.prio{display:inline-block;background:#1B1B1B;color:#E9C46A;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;letter-spacing:.08em}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px 16px}
+.qa div{text-align:center;font-size:11px;color:var(--mute)}
+.qa div i{display:flex;width:46px;height:46px;margin:0 auto 6px;border-radius:14px;background:#FFF1EC;color:var(--msb);align-items:center;justify-content:center;font-style:normal;font-size:20px}
+.banner{margin:0 16px 16px;border-radius:16px;padding:16px;background:linear-gradient(140deg,#2A1B3D,#B3201B);color:#fff;cursor:pointer}
+.banner small{opacity:.8;font-size:11px}
+.banner b{display:block;font-size:15px;margin:4px 0}
+.ptitle{font-weight:700;font-size:17px;padding:18px 16px 8px}
+.empty{color:var(--mute);font-size:13px;padding:6px 16px}
+.list{margin:0 16px;background:#fff;border-radius:16px;padding:6px 14px}
+.list .kv{padding:12px 0}
+
+/* Offer letter overlay */
+#letter{position:absolute;inset:0;background:#fff;z-index:40;transform:translateY(100%);transition:transform .4s ease;display:flex;flex-direction:column}
+#letter.on{transform:none}
+#letter .lh{padding:52px 16px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,var(--msb),var(--msb2));color:#fff;font-weight:600}
+#letter .lb{flex:1;overflow-y:auto;padding:20px 22px 40px;font-family:Georgia,serif;font-size:12.5px;line-height:1.6;color:#222;scrollbar-width:none}
+#letter .bank{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--msb);padding-bottom:10px;margin-bottom:14px}
+#letter .bank b{font-family:"Be Vietnam Pro",sans-serif;color:var(--msb);font-size:20px;letter-spacing:.04em}
+#letter .bank small{display:block;font-size:10px;color:#666;font-family:"Be Vietnam Pro",sans-serif}
+#letter .ref{text-align:right;font-size:10px;color:#666;font-family:"Be Vietnam Pro",sans-serif}
+#letter h5{color:var(--msb);font-size:13px;margin:12px 0 6px}
+#letter table{width:100%;border-collapse:collapse;margin:10px 0;font-family:"Be Vietnam Pro",sans-serif;font-size:11.5px}
+#letter th{background:var(--msb);color:#fff;text-align:left;padding:7px 9px;font-weight:600}
+#letter td{padding:7px 9px;border-bottom:1px solid #eee}
+#letter td:last-child{text-align:right;font-weight:600}
+#letter .note{font-size:10px;color:#888;margin-top:16px;font-family:"Be Vietnam Pro",sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="phone">
+<div class="island"></div>
+<div id="screen" data-theme="dark">
+  <div class="status"><span id="clock">9:41</span><span class="ic">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 2.2c2.1 0 4 .8 5.4 2.1l1.1-1.1A9.2 9.2 0 0 0 7.5.6 9.2 9.2 0 0 0 1 3.2l1.1 1.1A7.7 7.7 0 0 1 7.5 2.2Zm0 3.1c1.2 0 2.3.5 3.2 1.2l1.1-1.1a6.1 6.1 0 0 0-8.6 0l1.1 1.1c.9-.7 2-1.2 3.2-1.2Zm0 3.1c.4 0 .8.2 1.1.4L7.5 10 6.4 8.8c.3-.2.7-.4 1.1-.4Z"/></svg>
+    <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx="1" fill="currentColor" opacity=".5"/></svg>
+  </span></div>
+
+  <!-- 1. Developer website -->
+  <section class="scr on" id="s-web">
+    <div class="scroll">
+      <div class="wnav"><div class="wlogo">SAIGON RIVERSIDE<small>RESIDENCES · THU DUC CITY</small></div><div class="burger"></div></div>
+      <div class="hero">
+        <svg viewBox="0 0 390 300" preserveAspectRatio="none" height="300">
+          <circle cx="300" cy="90" r="34" fill="#FBE3C4" opacity=".9"/>
+          <rect x="40" y="70" width="70" height="200" fill="#3E5E5C"/><rect x="118" y="40" width="80" height="230" fill="#2F4F4D"/>
+          <rect x="206" y="95" width="62" height="175" fill="#4B6B68"/><rect x="276" y="125" width="70" height="145" fill="#3A5856"/>
+          <g fill="#F7D9A8" opacity=".55">
+            <rect x="52" y="90" width="8" height="5"/><rect x="70" y="90" width="8" height="5"/><rect x="88" y="90" width="8" height="5"/>
+            <rect x="52" y="110" width="8" height="5"/><rect x="88" y="130" width="8" height="5"/><rect x="70" y="150" width="8" height="5"/>
+            <rect x="130" y="60" width="9" height="5"/><rect x="150" y="60" width="9" height="5"/><rect x="170" y="80" width="9" height="5"/>
+            <rect x="130" y="100" width="9" height="5"/><rect x="150" y="120" width="9" height="5"/><rect x="170" y="140" width="9" height="5"/>
+            <rect x="216" y="115" width="8" height="5"/><rect x="236" y="135" width="8" height="5"/><rect x="286" y="145" width="8" height="5"/><rect x="306" y="165" width="8" height="5"/>
+          </g>
+          <path d="M0 250 Q100 238 195 250 T390 248 V300 H0Z" fill="#6E9C98"/>
+          <path d="M0 266 Q110 256 200 268 T390 264 V300 H0Z" fill="#557F7B"/>
+        </svg>
+        <div class="cap"><div class="tag">Thu Duc City · Handover Q2 2028</div><h1>Riverside living,<br>minutes from the city.</h1></div>
+      </div>
+      <div class="wsec">
+        <div class="eyebrow">Residences</div>
+        <h2>Two towers, <i>one river.</i></h2>
+        <div class="unit go-chat">
+          <div class="row1"><span>Type A</span><span class="pill">4 REMAINING</span></div>
+          <h3>The Lotus</h3>
+          <p>A two-bedroom river-view home with a wide loggia and an open kitchen.</p>
+          <div class="specs"><div><b>75</b><span>m²</span></div><div><b>2</b><span>Bed</span></div><div><b>2</b><span>Bath</span></div><div><b>1</b><span>Parking</span></div></div>
+          <div class="from">FROM</div><div class="price">5.5 bn VND</div>
+        </div>
+        <div class="unit dark go-chat">
+          <div class="badge">MOST REQUESTED</div>
+          <div class="row1"><span>Type B</span><span class="pill" style="color:#E9C46A;border-color:#6d8c83">SOLD 21/28</span></div>
+          <h3>The Orchid</h3>
+          <p>Three bedrooms on the corner, with views across the river to District 1.</p>
+          <div class="specs"><div><b>98</b><span>m²</span></div><div><b>3</b><span>Bed</span></div><div><b>2</b><span>Bath</span></div><div><b>1</b><span>Parking</span></div></div>
+          <div class="from">FROM</div><div class="price">7.8 bn VND</div>
+        </div>
+        <div class="unit go-chat">
+          <div class="row1"><span>Type C</span><span class="pill">2 REMAINING</span></div>
+          <h3>The Sky Villa</h3>
+          <p>A duplex penthouse with a private terrace and pool.</p>
+          <div class="specs"><div><b>186</b><span>m²</span></div><div><b>4</b><span>Bed</span></div><div><b>4</b><span>Bath</span></div><div><b>2</b><span>Parking</span></div></div>
+          <div class="from">FROM</div><div class="price">16.5 bn VND</div>
+        </div>
+      </div>
+      <div class="wsec visit">
+        <div class="eyebrow">Visit</div>
+        <h2>Spend a weekend <i>in the model unit.</i></h2>
+        <div class="tour">
+          <div><span>Showroom</span>Tower B · Unit B-12.08</div>
+          <div><span>Hours</span>Tue–Sun · 9:00–18:00</div>
+          <div><span>Advisor</span>Ms. Linh Pham · EN / VI</div>
+        </div>
+        <button class="cta go-chat"><span>BOOK YOUR PRIVATE TOUR</span><span>→</span></button>
+      </div>
+      <div class="wfoot"><b>Saigon Riverside</b>Developed by Riverside Land JSC (fictional)<br>Hotline 1900 0000 · sales@saigonriverside.example<br><br>© 2026 · Illustrative mockup</div>
+    </div>
+    <div class="fab-tip" id="fabtip">Questions? Chat with us 👋</div>
+    <button class="fab go-chat" aria-label="Chat"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button>
+  </section>
+
+  <!-- 2. Developer chat -->
+  <section class="scr" id="s-dev">
+    <div class="chead"><button class="back" id="devback">‹</button><div class="av">L</div><div><div class="nm">Linh · Saigon Riverside</div><div class="on">Online now</div></div></div>
+    <div class="chatwrap" id="devchat"><div class="msgs"></div><div class="chips"></div><div class="composer"><div class="inp">Type a message…</div><button class="send">➤</button></div></div>
+  </section>
+
+  <!-- 3. MSB login -->
+  <section class="scr" id="s-login">
+    <div class="lhead"><div class="mlogo">MSB</div><div class="lav">K</div><div class="hi">Hi Khang</div><h3>Enter your 6-digit PIN</h3><p>To authorise sign-in on this device</p></div>
+    <div class="pdots" id="pdots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="keys" id="keys"></div>
+    <button class="faceid" id="faceid">Use Face ID instead</button>
+    <div class="verif" id="verif"></div>
+  </section>
+
+  <!-- 4. MSB app -->
+  <section class="scr" id="s-app">
+    <div class="pane" id="p-home">
+      <div class="hhead"><div class="top"><span class="ml">MSB</span><span>🔔</span></div><div class="hi">Good evening,</div><h3>Nguyen Minh Khang</h3></div>
+      <div class="acct"><span class="prio">MSB PRIORITY</span><div style="margin-top:10px"><small>Payment account · 0350 ••• 5678</small></div><div class="bal">486,250,000 VND</div><small>Available balance</small></div>
+      <div class="qa"><div><i>⇄</i>Transfer</div><div><i>▤</i>Bills</div><div><i>▭</i>Cards</div><div><i>◔</i>Savings</div></div>
+      <div class="banner" id="homebanner"><small>HOME LOAN · SAIGON RIVERSIDE PROGRAM</small><b id="hbtitle">Your home loan is in progress</b><small>Continue in chat →</small></div>
+    </div>
+    <div class="pane" id="p-offer"><div class="ptitle">My offers</div><div id="offerpane"><div class="empty">No active offer yet. Chat with MSB Easy to get your personal rate.</div></div></div>
+    <div class="pane on" id="p-chat">
+      <div class="ahead"><div class="av">MSB</div><div><div class="nm">MSB Easy</div><div class="on">Mortgage Assistant</div></div><button class="x" id="chatx">✕</button></div>
+      <div class="chatwrap" id="msbchat"><div class="msgs"></div><div class="chips"></div><div class="composer"><div class="inp">Ask your question…</div><button class="send">➤</button></div></div>
+    </div>
+    <div class="pane" id="p-docs"><div class="ptitle">Documents</div><div class="list" id="docpane"><div class="kv"><span>No documents yet</span><b></b></div></div></div>
+    <nav class="nav" id="nav">
+      <button data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>Home</button>
+      <button data-p="offer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Offer</button>
+      <button data-p="chat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Chat</button>
+      <button data-p="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Docs</button>
+    </nav>
+    <div id="letter"><div class="lh"><span>Offer letter</span><button id="letterx" style="color:#fff;font-size:20px">✕</button></div><div class="lb" id="letterbody"></div></div>
+  </section>
+  <div class="homebar"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const bn = v => (v / 1e9).toFixed(2) + ' bn';
+const mil = v => (v / 1e6).toFixed(1) + ' m';
+const pct = r => r.toFixed(2) + '%';
+function pmt(P, rate, yrs){ const r = rate / 1200, n = yrs * 12; return P * r / (1 - Math.pow(1 + r, -n)); }
+function el(html){ const t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstElementChild; }
+
+/* fit phone to viewport */
+(function(){ const st = document.getElementById('stage'); const w = document.createElement('div'); w.id = 'stage-wrap'; st.parentNode.insertBefore(w, st); w.appendChild(st); })();
+function fit(){ if (innerWidth <= 600) { $('#stage').style.transform = 'none'; return; } const s = Math.min((innerHeight - 56) / 880, innerWidth / 420, 1.15); $('#stage').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* clock */
+function tick(){ const d = new Date(); $('#clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+tick(); setInterval(tick, 20000);
+
+/* screens */
+function show(id, theme){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#screen').dataset.theme = theme || 'dark'; }
+
+/* countdown timers */
+let expiry = null;
+setInterval(() => {
+  if (!expiry) return;
+  const ms = Math.max(0, expiry - Date.now()), h = Math.floor(ms / 3.6e6), m = Math.floor(ms % 3.6e6 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  const t = [h, m, s].map(x => String(x).padStart(2, '0')).join(':');
+  document.querySelectorAll('.cd').forEach(e => e.textContent = t);
+}, 500);
+
+/* ============ chat engine ============ */
+function makeChat(root, avatarHTML, meInitial){
+  return { msgs: root.querySelector('.msgs'), chips: root.querySelector('.chips'), inp: root.querySelector('.inp'), send: root.querySelector('.send'), av: avatarHTML, me: meInitial, ph: root.querySelector('.inp').textContent };
+}
+function end(c){ requestAnimationFrame(() => c.msgs.scrollTo({ top: c.msgs.scrollHeight, behavior: 'smooth' })); }
+async function bot(c, html, t = 900){
+  const ty = el(`<div class="row bot typing"><div class="av">${c.av}</div><div class="bub"><i></i><i></i><i></i></div></div>`);
+  c.msgs.append(ty); end(c); await sleep(t); ty.remove();
+  const row = el(`<div class="row bot"><div class="av">${c.av}</div><div class="bub">${html}</div></div>`);
+  c.msgs.append(row); end(c); await sleep(280); return row;
+}
+async function botCard(c, html, t = 700){
+  const ty = el(`<div class="row bot typing"><div class="av">${c.av}</div><div class="bub"><i></i><i></i><i></i></div></div>`);
+  c.msgs.append(ty); end(c); await sleep(t); ty.remove();
+  const row = el(`<div class="row bot"><div class="av">${c.av}</div></div>`);
+  const card = el(html); row.append(card); c.msgs.append(row); end(c); await sleep(250); return card;
+}
+function me(c, text){ c.msgs.append(el(`<div class="row me"><div class="bub">${text}</div><div class="av">${c.me}</div></div>`)); end(c); }
+function meNode(c, html){ const r = el(`<div class="row me"></div>`); r.append(el(html)); r.append(el(`<div class="av">${c.me}</div>`)); c.msgs.append(r); end(c); }
+function chips(c, opts){
+  return new Promise(res => {
+    c.chips.innerHTML = '';
+    opts.forEach(o => { const b = el(`<button class="chip">${o}</button>`); b.onclick = () => { c.chips.innerHTML = ''; me(c, o); res(o); }; c.chips.append(b); });
+    end(c);
+  });
+}
+/* customer replies are pre-drafted: one tap on a suggested message sends it */
+function typeIt(c, text){ return chips(c, Array.isArray(text) ? text : [text]); }
+/* wait for a click on any [data-v] inside node */
+function once(node){
+  return new Promise(res => {
+    const h = e => { const b = e.target.closest('[data-v]'); if (!b || b.disabled) return; node.removeEventListener('click', h); res(b.dataset.v); };
+    node.addEventListener('click', h);
+  });
+}
+
+/* ============ state ============ */
+const INCOME_FILE = 52e6, INCOME = 68.5e6, PRICE = 5.5e9, CAP = 3.85e9;
+const STD = 7.60, PRIO = 0.20, PROG = 0.80, BASE = STD - PRIO - PROG; // 6.60
+const LEVERS = [
+  { k: 'salary', n: 'Move salary account to MSB', d: 0.20 },
+  { k: 'card', n: 'Open an MSB credit card', d: 0.10 },
+  { k: 'ins', n: 'Add mortgage life insurance', d: 0.20 },
+  { k: 'auto', n: 'Set up auto-debit', d: 0.05 },
+];
+const S = { req: 0, reqT: 0, amt: 0, tenor: 25, rate: BASE, fixed: 12, levers: [], mgr: 0, locked: false };
+
+/* ============ 1. website ============ */
+let devStarted = false;
+document.querySelectorAll('.go-chat').forEach(b => b.onclick = () => { show('s-dev'); if (!devStarted){ devStarted = true; devScript(); } });
+$('#devback').onclick = () => show('s-web');
+
+/* ============ 2. developer chat ============ */
+const dev = makeChat($('#devchat'), 'L', 'K');
+async function devScript(){
+  await sleep(300);
+  await bot(dev, 'Xin chào! 👋 Thanks for visiting <b>Saigon Riverside</b>. How can I help you today?', 700);
+  await typeIt(dev, "Hi! I've been looking at The Lotus 2-bedroom. Can you tell me more?");
+  await bot(dev, 'Great choice! The Lotus is in Tower B, with river views and handover in <b>Q2 2028</b>. To suggest the right unit and financing, may I ask a few questions?');
+  await chips(dev, ['Sure!']);
+  await bot(dev, "What's your budget, and is the home for your family?");
+  await typeIt(dev, "Around 5.5 billion. It's for me and my wife, and we're expecting our first child.");
+  await bot(dev, 'Congratulations! 🎉 Have you talked to any banks about a home loan yet?');
+  await typeIt(dev, "Not yet. Honestly, I'm not sure where to start 😅");
+  await bot(dev, 'I can make this easy. We partner with <b>MSB</b> on a program for Saigon Riverside buyers: <b>approval in principle in minutes</b>, fully digital, and <b>we pay your interest until handover</b>.', 1200);
+  await bot(dev, 'They can also help with a furnishing loan if you need one 😊');
+  await typeIt(dev, 'That sounds convenient. What do they need from me?');
+  await bot(dev, "I'd just share what you've told me (your details, the unit and your budget) so MSB can personalise everything for you. Only with your permission, of course!");
+  const cc = await botCard(dev, `<div class="card"><div class="pad">
+    <h4>🔒 Information sharing consent</h4>
+    <div class="sub">To connect you with MSB for your home loan, Saigon Riverside would like to share:</div>
+    <div style="font-size:12px;line-height:1.9;padding-left:4px">• Your name & contact details<br>• Selected unit & budget<br>• Family & household information<br>• Financing needs</div>
+    <div class="sub" style="margin:8px 0 0;font-size:10.5px">Protected under Vietnam's Personal Data Protection Law. You can withdraw consent anytime.</div>
+    <div class="btns"><button class="btn pri" data-v="y" style="background:var(--dev)">✓ I agree</button><button class="btn ghost" data-v="n">✕ No thanks</button></div>
+  </div></div>`);
+  await once(cc);
+  cc.querySelectorAll('.btn').forEach(b => b.disabled = true);
+  cc.querySelector('.pri').textContent = '✓ Shared'; cc.querySelector('.pri').style.background = '#8A9A95';
+  me(dev, "That makes sense. Go ahead, I agree 👍");
+  await bot(dev, "Perfect, I'm sharing it now. MSB will pick it up from here 🙌");
+  const h = await botCard(dev, `<div class="card" style="cursor:pointer" data-v="go"><div class="pad" style="display:flex;align-items:center;gap:12px">
+    <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#E4322B,#F2672A);color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center">MSB</div>
+    <div style="flex:1"><b style="font-size:13px">Continue in MSB mBank</b><div style="font-size:11px;color:#6B7280">Your details carry over securely</div></div><span style="color:var(--msb);font-size:18px">→</span></div></div>`);
+  await once(h);
+  show('s-login', 'light'); initLogin();
+}
+
+/* ============ 3. login ============ */
+let pin = 0, loginDone = false;
+function initLogin(){
+  const k = $('#keys'); if (k.children.length) return;
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(x => {
+    const b = el(`<button>${x}</button>`); if (!x) b.style.visibility = 'hidden';
+    b.onclick = () => { if (loginDone) return; if (x === '⌫'){ pin = Math.max(0, pin - 1); } else pin = Math.min(6, pin + 1); paint(); if (pin === 6) unlock('PIN verified'); };
+    k.append(b);
+  });
+}
+function paint(){ [...$('#pdots').children].forEach((d, i) => d.classList.toggle('f', i < pin)); }
+$('#faceid').onclick = () => { if (loginDone) return; $('#verif').textContent = 'Scanning face against your chip ID…'; pin = 6; paint(); unlock('Face verified ✓'); };
+async function unlock(msg){
+  loginDone = true; await sleep(500); $('#verif').textContent = msg; await sleep(700);
+  show('s-app', 'light'); tab('chat'); msbScript();
+}
+
+/* ============ 4. app tabs ============ */
+function tab(p){
+  document.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  $('#screen').dataset.theme = (p === 'offer' || p === 'docs') ? 'dark' : 'light';
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => tab(b.dataset.p));
+$('#chatx').onclick = () => tab('home');
+$('#homebanner').onclick = () => tab('chat');
+$('#letterx').onclick = () => $('#letter').classList.remove('on');
+
+function refreshOfferPane(final){
+  $('#offerpane').innerHTML = `<div class="list">
+    <div class="kv"><span>Status</span><b>${S.locked ? '<span class="okk">LOCKED</span>' : '<span class="tagp">DRAFT</span>'}</b></div>
+    <div class="kv"><span>Loan amount</span><b>${fmt(S.amt)} VND</b></div>
+    <div class="kv"><span>Rate</span><b>${pct(final)} fixed ${S.fixed} mo</b></div>
+    <div class="kv"><span>Tenor</span><b>${S.tenor} years</b></div>
+    <div class="kv"><span>Monthly (from month 19)</span><b>${fmt(pmt(S.amt, final, S.tenor))} VND</b></div>
+    <div class="kv"><span>Property</span><b>The Lotus · B-12.08</b></div></div>`;
+}
+const docs = [];
+function addDoc(n, s){ docs.push([n, s]); $('#docpane').innerHTML = docs.map(([a, b]) => `<div class="kv"><span>📄 ${a}</span><b class="okk">${b}</b></div>`).join(''); }
+
+/* ============ 5. MSB assistant script ============ */
+const msb = makeChat($('#msbchat'), 'MSB', 'K');
+
+function offerCard(final, opts = {}){
+  const m = pmt(S.amt, final, S.tenor);
+  const lev = LEVERS.filter(l => S.levers.includes(l.k));
+  return `<div class="card offer"><div class="pad">
+    <div class="top"><span>${opts.final ? 'YOUR FINAL TERMS' : 'HOME LOAN OFFER'}</span><span class="best">★ BEST OFFER</span></div>
+    <div style="font-size:10px;letter-spacing:.12em;opacity:.75;margin-top:12px">LOAN AMOUNT</div>
+    <div class="amt">${bn(S.amt)} <small>VND</small></div><div class="exact">${fmt(S.amt)} VND · ${Math.round(S.amt / PRICE * 100)}% of property value</div>
+    <div class="trio"><div><span>RATE</span><b>${pct(final)}</b><i>fixed ${S.fixed} mo</i></div><div><span>TENOR</span><b>${S.tenor} yrs</b><i>&nbsp;</i></div><div><span>MONTHLY</span><b>${mil(m)}</b><i>VND</i></div></div>
+    <div class="sect"><div class="h">✓ EXCLUSIVE DISCOUNTS APPLIED</div>
+      <div class="l"><span>Customer tier <span class="mini">PRIORITY</span></span><em>−${pct(PRIO)}</em></div>
+      <div class="l"><span>Developer program <span class="mini">SAIGON RIVERSIDE</span></span><em>−${pct(PROG)}</em></div>
+      ${lev.map(l => `<div class="l"><span>${l.n}</span><em>−${pct(l.d)}</em></div>`).join('')}
+      ${S.mgr ? `<div class="l"><span>Relationship manager approval</span><em>−${pct(S.mgr)}</em></div>` : ''}
+    </div>
+    <div class="sect"><div class="h">🏗 DEVELOPER SUPPORT</div>
+      <div class="l"><span>Interest paid by developer</span><span>until handover</span></div>
+      <div class="l"><span>Principal repayments</span><span>start month 19</span></div>
+      <div class="l"><span>After fixed period</span><span>12M deposit rate + 3.5%</span></div>
+    </div>
+    ${opts.final ? '' : `<div class="sect" style="font-size:11px">💡 Salary, auto-debit & insurance can lower your rate further</div>`}
+    ${opts.final
+      ? `<div class="exp">⏱ OFFER EXPIRES IN <span class="cd">24:00:00</span></div><div class="fine">Subject to CIC check & property valuation</div>
+         <div class="btns"><button class="btn light" data-v="lock">🔒 Lock it in</button><button class="btn ghost" data-v="think">Let me think</button></div>`
+      : `<div class="exp">⏱ OFFER EXPIRES IN <span class="cd">24:00:00</span></div>`}
+  </div>
+  <div class="xsell"><div class="h">✦ PICKED FOR YOU</div><b>Furnishing loan · up to 300 m VND</b><small>Furnish The Lotus before you move in. Same-day approval.</small></div></div>`;
+}
+
+async function msbScript(){
+  await sleep(500);
+  me(msb, "Hi MSB! I'm Khang. I'm interested in the Saigon Riverside home loan program for The Lotus 2-bedroom.");
+  await bot(msb, "Xin chào anh Khang! 👋 Welcome to MSB's home loan team. I can see you're looking at <b>The Lotus at Saigon Riverside</b>. So glad you reached out!", 1100);
+  await bot(msb, 'Lovely pick 🏡 Tower B river-view units are some of the most requested in the project, and they hold their value well over time.');
+
+  /* loan preferences */
+  const lp = await botCard(msb, `<div class="card"><div class="pad">
+    <h4>Loan preferences</h4><div class="sub">How much would you like to borrow? Pick one below.</div>
+    ${[0.8, 0.7, 0.6].map(p => `<div class="opt" data-a="${PRICE * p}"><span class="rd"></span><div><b>${bn(PRICE * p)} VND</b><small>${p * 100}% of the property value</small></div></div>`).join('')}
+    <div class="lbl">Preferred tenor?</div>
+    <div class="pills">${[25, 20, 15].map(t => `<button data-t="${t}">${t} yrs</button>`).join('')}</div>
+    <button class="btn pri" data-v="ok" disabled>Confirm preferences</button>
+  </div></div>`);
+  await bot(msb, "For a 5.5 bn VND home, here's where most buyers land. Just pick what feels right 😊", 500);
+  lp.querySelectorAll('.opt').forEach(o => o.onclick = () => { if (S.locked) return; lp.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); S.req = +o.dataset.a; chk(); });
+  lp.querySelectorAll('[data-t]').forEach(o => o.onclick = () => { lp.querySelectorAll('[data-t]').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); S.reqT = +o.dataset.t; chk(); });
+  const okb = lp.querySelector('[data-v]');
+  function chk(){ okb.disabled = !(S.req && S.reqT); }
+  await once(lp); okb.textContent = 'Submitted ✓'; okb.disabled = true; okb.classList.add('done');
+  lp.style.pointerEvents = 'none';
+  me(msb, `I'll go with ${bn(S.req)} VND over ${S.reqT} years`);
+  await bot(msb, `Thank you, anh Khang 😊 Here's what you selected:<br><br>✓ <b>${fmt(S.req)} VND</b><br>✓ <b>${S.reqT} years</b><br><br>Shall I go ahead and check this for you?`);
+  await chips(msb, ['Yes']);
+
+  /* CIC consent */
+  const cic = await botCard(msb, `<div class="card"><div class="pad">
+    <h4>🛡 Quick checkpoint, anh Khang</h4>
+    <div class="sub" style="font-size:12.5px;color:var(--ink)">With your OK, I'll check your credit record at <b>CIC</b> (National Credit Information Centre) so I can show your <i>actual</i> rate, not a generic one. You stay in control either way.</div>
+    <div class="btns"><button class="btn pri" data-v="y">✓ I consent</button><button class="btn ghost" data-v="n">Let me think</button></div></div></div>`);
+  await once(cic); cic.querySelectorAll('.btn').forEach(b => b.disabled = true); cic.querySelector('.pri').classList.add('done'); cic.querySelector('.pri').textContent = '✓ Consent given';
+  me(msb, 'I consent');
+  await bot(msb, 'Thank you, anh Khang. Moving forward now ✨');
+
+  /* profile */
+  await botCard(msb, `<div class="card"><div class="pad">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">NK</div>
+    <div style="flex:1"><div style="font-size:9.5px;letter-spacing:.12em;color:var(--mute)">CUSTOMER PROFILE</div><b>Nguyen Minh Khang</b></div><span class="tagp">4/6 on file</span></div>
+    <div class="kv"><span>📞 Phone</span><b>090-xxx-x821</b></div>
+    <div class="kv"><span>✉ Email</span><b>kha****@gmail.com</b></div>
+    <div class="kv"><span>🪪 ID (chip CCCD)</span><b>Verified</b></div>
+    <div class="kv"><span>💼 Employment</span><span class="need">NEEDED</span></div>
+    <div class="kv"><span>🏢 Employer</span><span class="need">NEEDED</span></div>
+    <div class="kv"><span>💰 Monthly income</span><b>${fmt(INCOME_FILE)} VND</b></div>
+  </div></div>`);
+  await bot(msb, '4 of 6 details are already on file. Just share your employment type and employer here and I\'ll update them.', 500);
+  await typeIt(msb, 'My income is higher now');
+  await bot(msb, "No problem at all, anh Khang. I'll update your income details for you 🙏");
+
+  const up = await botCard(msb, `<div class="card"><div class="pad">
+    <h4>📄 Share your income proof</h4><div class="sub">Pick whichever is easiest. I'll verify your income and see if we can raise your limit.</div>
+    <div class="drop" data-v="slip" style="cursor:pointer"><div class="ic">⇪</div>Tap to upload a payslip or bank statement<div style="font-size:10px;margin-top:4px">PDF · PNG · JPG</div></div>
+    <button class="btn ghost" data-v="vneid" style="margin-top:8px">🇻🇳 Use my social insurance record (VNeID)</button>
+  </div></div>`);
+  const src = await once(up); up.style.pointerEvents = 'none'; up.style.opacity = .6;
+  if (src === 'slip') meNode(msb, `<div class="file"><div class="fi">PDF</div><div><b>Payslip_Oct2026.pdf</b><div style="color:#6B7280;font-size:10.5px">184 KB · sent</div></div></div>`);
+  else meNode(msb, `<div class="file"><div class="fi">VN</div><div><b>Social insurance record</b><div style="color:#6B7280;font-size:10.5px">Shared via VNeID · verified</div></div></div>`);
+  await bot(msb, 'Got it, reading your document now… 🔎', 1400);
+  const ex = await botCard(msb, `<div class="card"><div class="pad">
+    <div style="font-size:9.5px;letter-spacing:.12em;color:var(--mute);margin-bottom:6px">UPDATED FROM YOUR ${src === 'slip' ? 'PAYSLIP' : 'SOCIAL INSURANCE RECORD'}</div>
+    <div class="kv"><span>Monthly income</span><b>${fmt(INCOME)} VND</b></div>
+    <div class="kv"><span>Employer</span><b>Mekong Digital JSC</b></div>
+    <div class="kv"><span>Employment</span><b>Salaried · 6 yrs</b></div>
+    <div style="font-size:12.5px;margin-top:10px">Here's what I pulled. Does this look right? 🙏</div>
+    <div class="btns"><button class="btn pri" data-v="y">✓ Looks correct</button><button class="btn ghost" data-v="n">Still not right</button></div></div></div>`, 1200);
+  await once(ex); ex.querySelectorAll('.btn').forEach(b => b.disabled = true); ex.querySelector('.pri').classList.add('done');
+  me(msb, 'Looks correct');
+  addDoc(src === 'slip' ? 'Payslip_Oct2026.pdf' : 'Social insurance record', 'VERIFIED');
+  await bot(msb, 'Updated ✓ Your income now supports a bigger limit. Let me run your numbers…', 1000);
+
+  /* approval logic: off-plan capped at 70% LTV; tenor stretched if monthly > 40% of income */
+  S.amt = Math.min(S.req, CAP);
+  S.tenor = pmt(S.amt, BASE, S.reqT) > 0.4 * INCOME ? 25 : S.reqT;
+  S.rate = BASE;
+  expiry = Date.now() + 24 * 3.6e6;
+
+  const oc = await botCard(msb, offerCard(BASE), 1800);
+  refreshOfferPane(BASE); $('#hbtitle').textContent = 'Your offer is ready: ' + pct(BASE);
+  const changed = S.amt < S.req || S.tenor !== S.reqT;
+  await bot(msb, `Here's your number, anh Khang 🏡 Your <b>Priority</b> status and the <b>Saigon Riverside program</b> have already taken <b>1.00%</b> off, worked out before you even asked.${changed ? `<br><br>For off-plan units we finance up to <b>70%</b>, and spreading it over <b>${S.tenor} years</b> keeps the monthly payment comfortable. We can revisit as your profile grows.` : ''}<br><br>If the rate still feels tight, salary, auto-debit or insurance can shave off more. Just let me know.`, 1300);
+
+  /* negotiation round 1: discount levers */
+  await typeIt(msb, ['This rate is a bit high. Can I get a discount?', 'Is there any way to bring the rate down?']);
+  const lc = await botCard(msb, `<div class="card"><div class="pad">
+    <h4>Ways to lower your rate</h4><div class="sub">Pick any combination to see your new rate</div>
+    ${LEVERS.map(l => `<div class="opt" data-k="${l.k}"><span class="cb">✓</span><div><b style="font-size:12.5px">${l.n}</b><small>−${pct(l.d)}</small></div></div>`).join('')}
+    <div class="live"><div><small>Your new rate</small><b id="lvrate">${pct(BASE)}</b></div><div style="text-align:right"><small>Monthly</small><b id="lvm" style="font-size:14px;color:var(--ink)">${mil(pmt(S.amt, BASE, S.tenor))} VND</b></div></div>
+    <button class="btn pri" data-v="apply" disabled>Apply</button></div></div>`, 1000);
+  await bot(msb, "Pick whichever suits you, anh Khang. I'll apply it and show your new monthly payment.", 500);
+  const ab = lc.querySelector('[data-v]');
+  lc.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+    o.classList.toggle('sel');
+    S.levers = [...lc.querySelectorAll('.opt.sel')].map(x => x.dataset.k);
+    S.rate = BASE - LEVERS.filter(l => S.levers.includes(l.k)).reduce((a, l) => a + l.d, 0);
+    lc.querySelector('#lvrate').textContent = pct(S.rate);
+    lc.querySelector('#lvm').textContent = mil(pmt(S.amt, S.rate, S.tenor)) + ' VND';
+    ab.disabled = !S.levers.length;
+  });
+  await once(lc); lc.style.pointerEvents = 'none'; ab.textContent = 'Applied ✓'; ab.classList.add('done');
+  const names = LEVERS.filter(l => S.levers.includes(l.k)).map(l => l.n.replace(/^(Move|Open an|Add|Set up) /, '').toLowerCase());
+  me(msb, `I'll go with ${names.join(' + ')}`);
+  refreshOfferPane(S.rate);
+  await bot(msb, `<b>${pct(S.rate)}</b>, about <b>${fmt(pmt(S.amt, S.rate, S.tenor))} VND</b> a month, anh Khang. Comfortable to lock this in?`);
+  /* negotiation round 2: competitor offer */
+  await typeIt(msb, ['Still high. Another bank offered me a better rate.', 'Can you do better? Bank X gave me a lower rate.']);
+  await bot(msb, "If you've received a better offer from another bank, please share the details: which bank, the loan amount, the tenor and the rate. I'll compare them for you 😊", 1100);
+  await typeIt(msb, [
+    `Bank X offered me 6.0% fixed for 18 months, same amount and ${S.tenor}-year tenor.`,
+    `Bank X quoted 6.0% for the first 18 months on the same ${bn(S.amt)} loan.`
+  ]);
+
+  /* manager review: animated AI ↔ RM discussion */
+  const mg = await botCard(msb, `<div class="card mgr"><div class="pad">
+    <div class="top"><span id="mgt">⟳ REVIEWING WITH MY MANAGER</span><span id="mgc">00:00</span></div>
+    <div class="pair"><div class="p ring">AI</div><div class="line"><i></i></div><div class="p ring r2">RM</div></div>
+    <div class="plab"><span>MSB EASY · ASSISTANT</span><span>BAO · MANAGER</span></div>
+    <div class="tick" id="mgk">
+      <div>📤 Sharing anh Khang's profile: Priority · CIC clean · 68.5 m income</div>
+      <div>🏦 Checking Bank X: 6.00% fixed 18 months</div>
+      <div>⚖️ Reviewing pricing authority for Saigon Riverside buyers</div>
+      <div>✍️ Manager signing off the new rate…</div>
+    </div>
+    <div class="msg" id="mgm">Comparing against Bank X…<small>I'll be right back with the best number I can get you 🙏</small></div>
+    <div class="prog"><i></i></div></div></div>`, 900);
+  await bot(msb, 'Leave it with me, anh Khang. Let me see what my manager can approve for you 🙏', 400);
+  let sec = 0; const ti = setInterval(() => { sec++; mg.querySelector('#mgc').textContent = '00:' + String(sec).padStart(2, '0'); }, 1000);
+  requestAnimationFrame(() => mg.querySelector('.prog i').style.width = '100%');
+  const tk = mg.querySelectorAll('#mgk div');
+  for (const t of tk){ await sleep(1150); t.classList.add('on'); end(msb); }
+  await sleep(1100); clearInterval(ti);
+  mg.classList.add('done');
+  mg.querySelector('.pad').innerHTML = `<div class="compact"><span class="ck">✓</span><div><b>Reviewed with the manager</b><small>Fetching your updated rate just below…</small></div><span class="tm">00:${String(sec).padStart(2, '0')}</span></div>`;
+
+  const FINAL = Math.min(5.90, S.rate - 0.05);
+  S.mgr = +(S.rate - FINAL).toFixed(2); S.fixed = 24;
+  const w2 = r => Math.max(10, (r - 5) / 2 * 100);
+  const vsc = await botCard(msb, `<div class="card"><div class="pad wf">
+    <h4 style="margin-bottom:8px">📊 Rate waterfall: MSB vs Bank X</h4>
+    <div class="r"><span>Your rate</span><div class="bar"><i data-w="${w2(S.rate)}" style="background:#9AA3B2"></i></div><b>${pct(S.rate)}</b></div>
+    <div class="r fin"><span>Manager discretion<em>−${Math.round(S.mgr * 100)} bps</em></span><div class="bar"><i data-w="${w2(FINAL)}" style="background:linear-gradient(90deg,#12805C,#34B27D)"></i></div><b>${pct(FINAL)}</b></div>
+    <div class="vs"><div><span>MSB FINAL RATE</span><b>${pct(FINAL)}</b><br><small>fixed 24 months</small></div><div style="color:#9AA3B2;font-weight:700">vs</div><div class="o"><span>BANK X OFFERED</span><b>6.00%</b><br><small>fixed 18 months</small></div></div>
+    <div class="win">✓ MSB is ${Math.round((6 - FINAL) * 100)} bps LOWER and fixed 6 months longer</div></div></div>`, 1000);
+  vsc.querySelectorAll('.bar i').forEach((b, i) => setTimeout(() => b.style.width = b.dataset.w + '%', 200 + 300 * i));
+  await bot(msb, `Good news, anh Khang 🙏 My manager approved <b>${pct(FINAL)} fixed for 24 months</b>, below Bank X's 6.0%, and with a longer fixed period. Shall I lock it in?`);
+  await typeIt(msb, ['Yes, lock it in!', 'Great, go ahead 👍']);
+  return finalize();
+}
+
+/* ============ finalize: waterfall → terms → letter → docs → valuation → disbursement ============ */
+async function finalize(){
+  const final = S.rate - S.mgr;
+  const rows = [['Standard rate', STD, null], ['Priority tier', STD - PRIO, PRIO], ['Saigon Riverside program', BASE, PROG]];
+  let cur = BASE;
+  LEVERS.filter(l => S.levers.includes(l.k)).forEach(l => { cur -= l.d; rows.push([l.n.replace(/^(Move|Open an|Add|Set up) /, ''), cur, l.d]); });
+  if (S.mgr) rows.push(['RM approval', final, S.mgr]);
+  const w = r => Math.max(8, (r - 5) / 3 * 100);
+  const wf = await botCard(msb, `<div class="card"><div class="pad wf">
+    <h4 style="margin-bottom:8px">📉 How we got to your rate</h4>
+    ${rows.map(([n, r, d], i) => `<div class="r ${i === rows.length - 1 ? 'fin' : ''}"><span>${n}${d ? `<em>−${Math.round(d * 100)} bps</em>` : ''}</span><div class="bar"><i data-w="${w(r)}" style="background:${i === 0 ? '#9AA3B2' : i === rows.length - 1 ? 'linear-gradient(90deg,#12805C,#34B27D)' : 'linear-gradient(90deg,#E4322B,#F2672A)'}"></i></div><b>${pct(r)}</b></div>`).join('')}
+  </div></div>`, 1100);
+  wf.querySelectorAll('.bar i').forEach((b, i) => setTimeout(() => b.style.width = b.dataset.w + '%', 150 * i));
+
+  /* recap: new offer vs a usual MSB home loan offer */
+  const mStd = pmt(S.amt, STD, S.tenor), mNew = pmt(S.amt, final, S.tenor), save = mStd - mNew;
+  const fixSave = save * S.fixed;                       // saving over the fixed-rate period
+  const devInt = S.amt * 0.5 * (final / 100) * 1.5;      // est. interest paid by developer: ~50% drawn on average over 18 months
+  await bot(msb, "And here's how your new offer compares with a usual MSB home loan 👇", 900);
+  await botCard(msb, `<div class="card"><div class="pad">
+    <h4>🎁 Your offer vs a usual offer</h4><div class="sub">Same loan: ${fmt(S.amt)} VND over ${S.tenor} years</div>
+    <div class="recap">
+      <div class="h"></div><div class="h">USUAL OFFER</div><div class="h y">YOUR OFFER</div>
+      <div class="k">Rate</div><div>${pct(STD)}</div><div class="y">${pct(final)}</div>
+      <div class="k">Fixed period</div><div>12 months</div><div class="y">${S.fixed} months</div>
+      <div class="k">Monthly payment</div><div>${mil(mStd)}</div><div class="y">${mil(mNew)}</div>
+      <div class="k">Interest before handover</div><div>You pay</div><div class="y">Developer pays</div>
+      <div class="k">Principal</div><div>From month 1</div><div class="y">From month 19</div>
+    </div>
+    <div class="perks">✓ Save <b>${mil(save)} VND</b> every month<br>✓ <b>${mil(fixSave)} VND</b> saved over the ${S.fixed}-month fixed period<br>✓ ≈ <b>${mil(devInt)} VND</b> interest covered by the developer<br>✓ Beats Bank X by ${S.mgr ? Math.round((6 - final) * 100) + ' bps' : 'a clear margin'}</div>
+    <div class="total"><small>TOTAL BENEFIT IN THE FIRST ${S.fixed} MONTHS</small><b>≈ ${mil(fixSave + devInt)} VND</b></div>
+  </div></div>`, 1100);
+  await bot(msb, `That's the full picture, anh Khang 🙏 You're at <b>${pct(final)}</b>, about <b>${fmt(pmt(S.amt, final, S.tenor))} VND</b> a month from month 19. Shall I pull up your final terms?`, 1200);
+  await chips(msb, ['Yes please']);
+
+  const ft = await botCard(msb, offerCard(final, { final: true }), 1000);
+  refreshOfferPane(final);
+  await bot(msb, "These are your final terms, anh Khang. Tap <b>Lock it in</b> whenever you're ready 🙏", 400);
+  while (true){
+    const v = await once(ft);
+    if (v === 'lock') break;
+    me(msb, 'Let me think');
+    await bot(msb, 'Of course! Your offer is held for 24 hours. Talk it over with your wife, and tap <b>Lock it in</b> whenever you\'re ready 🙏');
+  }
+  ft.querySelectorAll('.btn').forEach(b => b.disabled = true); ft.querySelector('.light').textContent = '✓ Locked';
+  S.locked = true; refreshOfferPane(final); $('#hbtitle').textContent = 'Offer locked: ' + pct(final);
+  me(msb, 'Lock it in');
+  await bot(msb, "Locked in 🎯 I'm formalising your terms now and will be right back with the next step.", 1100);
+  addDoc('Offer letter MSB-HL-2611-0385', 'ISSUED');
+  buildLetter(final);
+  const lt = await botCard(msb, `<div class="card"><div class="pad">
+    <div style="font-size:12.5px;line-height:1.55">Done, anh Khang 🎉<br>Your Saigon Riverside offer letter is in <b>MSB Docs</b>, and a copy has gone to kha****@gmail.com.<br><br>Take your time. We're honoured to be part of your move 🏡</div>
+    <button class="btn pri" data-v="view">📄 View your offer</button></div></div>`, 1500);
+  await once(lt); $('#letter').classList.add('on');
+  await new Promise(r => { const h = () => { $('#letterx').removeEventListener('click', h); r(); }; $('#letterx').addEventListener('click', h); });
+  lt.querySelector('.btn').textContent = '📄 Offer letter · in Docs';
+
+  /* closing docs */
+  await bot(msb, 'Next, a few closing documents and a valuation, then we can disburse to the developer 😊', 900);
+  const D = [['📑', 'Sale & purchase agreement', 'Saigon Riverside · B-12.08'], ['🤝', 'Tripartite agreement', 'Buyer · Riverside Land · MSB · e-sign'], ['💍', 'Marriage certificate', 'Required for joint property'], ['✍️', 'Spouse consent: Tran Thu Ha', 'Invite sent by SMS · e-sign']];
+  const dc = await botCard(msb, `<div class="card"><div class="dhead"><div class="t"><span>CLOSING DOCUMENTS</span><span id="dcnt">0/4 verified</span></div><h4>Closing documents</h4><p>Upload these to release your funds</p><div class="dbar"><i id="dbar"></i></div></div>
+    <div class="pad">${D.map(([i, n, s]) => `<div class="doc"><div class="di">${i}</div><div class="dn">${n}<small>${s}</small></div><span class="st">AWAITING</span></div>`).join('')}
+    <div style="font-size:10.5px;color:var(--mute);margin-top:4px">ID is already verified via your chip CCCD. No household book needed.</div>
+    <button class="btn pri" data-v="up">⇪ Upload & send invite</button>
+    <div style="font-size:10px;color:var(--mute);text-align:center;margin-top:8px">🔒 Encrypted transfer · stored in your MSB Docs</div></div></div>`, 1000);
+  await once(dc); const ub = dc.querySelector('.btn'); ub.disabled = true; ub.textContent = 'Verifying…';
+  const items = dc.querySelectorAll('.doc');
+  for (let i = 0; i < items.length; i++){
+    await sleep(900);
+    items[i].classList.add('ok'); items[i].querySelector('.st').textContent = i === 3 ? 'SIGNED ✓' : 'VERIFIED ✓';
+    dc.querySelector('#dcnt').textContent = (i + 1) + '/4 verified'; dc.querySelector('#dbar').style.width = ((i + 1) * 25) + '%';
+    addDoc(D[i][1], i === 3 ? 'SIGNED' : 'VERIFIED');
+  }
+  dc.querySelector('#dcnt').textContent = '● All verified'; ub.textContent = '✓ All 4 documents complete'; ub.classList.add('done');
+
+  /* valuation */
+  await bot(msb, "All documents are in ✓ Last check: I'm confirming the valuation before we release your funds 😊", 900);
+  const vc = await botCard(msb, `<div class="card"><div class="dhead"><div class="t"><span>PROPERTY VALUATION</span><span>MSB valuation desk</span></div><h4 id="vh">Valuation in progress</h4><p>The Lotus · Tower B · B-12.08</p><div class="dbar"><i id="vbar"></i></div></div>
+    <div class="pad"><div class="kv"><span>Method</span><b>MSB-approved project price list (off-plan)</b></div>
+    <div class="val" id="vval" style="opacity:.35"><div><div style="font-size:9.5px;letter-spacing:.1em;color:var(--mute)">CONFIRMED VALUE</div><b>5,500,000,000 VND</b></div><span class="okk">VERIFIED</span></div>
+    <div class="steps"><div><i></i>Sending valuation request</div><div><i></i>Checking project price list</div><div><i></i>Valuation confirmed</div><div><i></i>Re-running credit check</div></div></div></div>`, 900);
+  const st = vc.querySelectorAll('.steps div');
+  for (let i = 0; i < st.length; i++){
+    st[i].classList.add('run'); await sleep(850); st[i].classList.remove('run'); st[i].classList.add('ok'); st[i].querySelector('i').textContent = '✓';
+    vc.querySelector('#vbar').style.width = ((i + 1) * 25) + '%';
+    if (i === 2){ vc.querySelector('#vval').style.opacity = 1; vc.querySelector('#vh').textContent = 'Valuation confirmed'; }
+  }
+
+  /* disbursement */
+  await bot(msb, "The valuation is confirmed and your offer stands, anh Khang 🎯 Finalising everything now.", 900);
+  await bot(msb, "You're all set. Your loan is <b>approved</b> and ready for signing 🎉", 900);
+  await botCard(msb, `<div class="card"><div class="dhead" style="background:linear-gradient(120deg,var(--msb),var(--msb2))"><div class="t"><span>DISBURSEMENT PLAN</span><span>● Approved · pending signing</span></div>
+    <div style="font-size:10px;letter-spacing:.1em;opacity:.8;margin-top:10px">LOAN AMOUNT</div><h4 style="font-size:24px">${fmt(S.amt)} VND</h4><p>${pct(final)} fixed ${S.fixed} mo · ${S.tenor} years</p></div>
+    <div class="pad">
+    <div class="kv"><span>🏢 Property</span><b>The Lotus B-12.08 · Saigon Riverside</b></div>
+    <div class="kv"><span>🏦 Paid to</span><b>Developer escrow ••• 4000 · Riverside Land</b></div>
+    <div class="lbl">Paid in stages as construction progresses</div>
+    <div class="sched"><div><b>30%</b>At signing<br>Dec 2026</div><div><b>40%</b>Topping-out<br>Q3 2027</div><div><b>30%</b>Handover<br>Q2 2028</div></div>
+    <div class="kv"><span>📅 First full instalment</span><b>${fmt(pmt(S.amt, final, S.tenor))} VND · Jul 2028</b></div>
+    <div class="kv"><span>🔁 Auto-debit from</span><b>MSB account 0350 ••• 5678</b></div>
+    <div class="kv"><span># Loan account</span><b>MSB-HL-2611-0385</b></div>
+    <div class="congr"><div class="h">✦ CONGRATULATIONS</div>You're one step away from your new home. The last step is to sign the loan and mortgage contracts with a notary. We'll then register the collateral and release the first payment to the developer.</div>
+    </div></div>`, 1300);
+  await bot(msb, 'Which signing slot works best for you and chị Hà?', 600);
+  const slot = await chips(msb, ['MSB Thao Dien branch · Sat 5 Dec, 10:00', 'Home visit with notary · Sun 6 Dec, 14:00']);
+  const fin = await botCard(msb, `<div class="card"><div class="pad" style="text-align:center">
+    <div style="font-size:34px">🏡</div><h4>Signing booked</h4>
+    <div class="sub" style="margin-bottom:6px">${slot}<br>Your mortgage specialist <b>Tran Quoc Bao</b> will call 090-xxx-x821 to confirm.</div>
+    <div style="font-size:12px">Welcome home, anh Khang & chị Hà 💛</div>
+    <button class="btn ghost" data-v="restart" style="margin-top:12px">↺ Restart demo</button></div></div>`, 1000);
+  $('#hbtitle').textContent = 'Approved · signing ' + (slot.includes('Sat') ? 'Sat 5 Dec' : 'Sun 6 Dec');
+  await once(fin); location.reload();
+}
+
+function buildLetter(final){
+  const m = pmt(S.amt, final, S.tenor);
+  $('#letterbody').innerHTML = `
+  <div class="bank"><div><b>MSB</b><small>Vietnam Maritime Commercial Joint Stock Bank</small><small>Home Loan Centre · Ho Chi Minh City</small></div><div class="ref">Ref. MSB-HL-2611-0385<br>Date: 30 Nov 2026</div></div>
+  <p>To: <b>Mr. Nguyen Minh Khang</b></p>
+  <h5>Re: Letter of Offer for a Home Loan Facility</h5>
+  <p>Dear Mr. Khang,</p>
+  <p>We are pleased to confirm that MSB has approved your application for a Home Loan Facility under the Saigon Riverside developer program. This is subject to the terms below and the Bank's standard lending documentation.</p>
+  <table><tr><th colspan="2">FACILITY TERMS</th></tr>
+  <tr><td>Loan amount</td><td>${fmt(S.amt)} VND</td></tr>
+  <tr><td>Interest rate (fixed period)</td><td>${pct(final)} p.a. · ${S.fixed} months</td></tr>
+  <tr><td>Rate after fixed period</td><td>12M deposit rate + 3.5%</td></tr>
+  <tr><td>Loan tenor</td><td>${S.tenor} years</td></tr>
+  <tr><td>Monthly instalment (from month 19)</td><td>${fmt(m)} VND</td></tr>
+  <tr><td>Interest before handover</td><td>Paid by developer</td></tr>
+  <tr><td>Property</td><td>The Lotus · B-12.08</td></tr>
+  <tr><td>Developer</td><td>Riverside Land JSC</td></tr>
+  <tr><td>Collateral</td><td>Property rights under the sale & purchase agreement</td></tr></table>
+  <h5>Conditions precedent</h5>
+  <p>1. Signed tripartite agreement between the Borrower, the Developer and MSB.<br>2. Spouse consent and marriage certificate.<br>3. Notarised loan and mortgage contracts, and registration of the secured transaction.<br>4. Satisfactory CIC check and property valuation.</p>
+  <p>This offer is valid for 24 hours from issue. Please accept it in the MSB mBank app.</p>
+  <p style="margin-top:18px">Yours sincerely,<br><b>MSB Home Loan Centre</b></p>
+  <div class="note">Illustrative mockup for discussion only. All names, rates and figures are fictional and do not constitute an offer.</div>`;
+}
+</script>
+</body>
+</html>
